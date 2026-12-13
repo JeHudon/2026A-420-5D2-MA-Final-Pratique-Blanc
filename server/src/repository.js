@@ -35,9 +35,8 @@ export async function createWorkshop({ title, room, capacity, taken = 0 }) {
   return rows[0];
 }
 
-/** Inscrit le nombre de places réservées d'un atelier. */
-export async function setTaken(id, taken) {
-  await pool.query('UPDATE workshop SET taken = $2 WHERE id = $1', [id, taken]);
-}
-
 // Partie C
+export async function reserveSeat(id) {
+  const { rowCount } = await pool.query(`UPDATE workshop SET taken = taken + 1 WHERE id = $1 AND taken < capacity `, [id]);
+  return rowCount === 1
+}

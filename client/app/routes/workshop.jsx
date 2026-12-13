@@ -1,33 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useLoaderData } from 'react-router';
 import { useParams } from 'react-router';
 import WorkshopCard from '../components/WorkshopCard.jsx';
+import { API_URL } from '../api-url.js';
 
 /**
  * La page d'un atelier.
  *
  * Partie A
  */
-export default function Workshop() {
-  const { id } = useParams();
-  const [workshop, setWorkshop] = useState(null);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    async function load() {
-      const response = await fetch(`/api/workshops/${id}`);
-      if (!response.ok) return setError('Atelier introuvable.');
-      setWorkshop(await response.json());
-    }
-    load();
-  }, [id]);
-
-  if (error) {
-    return (
-      <main className="screen">
-        <p className="error">{error}</p>
-      </main>
-    );
+export async function loader({ params }) {
+  const response = await fetch(`${API_URL}/api/workshops/${params.id}`);
+  if (!response.ok) {
+    throw new Response(`Atelier introuvable.`, {status: response.status});
   }
+  return response.json();
+}
+
+export default function Workshop() {
+  const workshop = useLoaderData();
+
   if (!workshop) {
     return (
       <main className="screen">

@@ -13,6 +13,7 @@
  */
 import express from 'express';
 import * as repository from './repository.js';
+import { broadcastWorkshop } from './realtime.js';
 
 export const app = express();
 app.use(express.json());
@@ -34,9 +35,14 @@ app.post('/api/workshops/:id/seats', async (req, res) => {
   if (workshop.taken >= workshop.capacity) {
     return res.status(409).json({ error: 'Cet atelier est complet.' });
   }
-  await repository.setTaken(workshop.id, workshop.taken + 1);
+
+  const response = await repository.reserveSeat(workshop.id);
+  if (!response) {
+    return res.status(409).json({ error : 'Cet atelier est complet.' })
+  }
 
   res.status(201).json(await repository.findWorkshop(workshop.id));
+  broadcastWorkshop(workshop.id)
 });
 
 // Une erreur inattendue : 500, en JSON comme le reste de l'API.
